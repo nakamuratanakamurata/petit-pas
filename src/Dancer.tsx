@@ -1,7 +1,9 @@
+import {StudyDiagram} from './StudyDiagram'
 import React from 'react'
 import {pose} from './poses'
 // The feet stay grounded while the hips descend, the toe slides, or the heels rise.
 export function Dancer({move,phase}:{move:number;phase:number}){
+ if(move>=12)return <StudyDiagram move={move} phase={phase}/>
  const {bend,rise,reach:slide,height,retire,travel,turn,jump,cross,alternate}=pose(move,phase)
  if(move===5)return <svg viewBox="0 0 180 205" aria-hidden="true">
  <ellipse cx="90" cy="132" rx="53" ry="37" fill="#e5d8e9"/>

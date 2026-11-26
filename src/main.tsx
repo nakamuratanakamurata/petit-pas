@@ -1,12 +1,16 @@
 import React,{useEffect,useState} from 'react'
 import {createRoot} from 'react-dom/client'
+import {Combination} from './Combination'
 import {Dancer} from './Dancer'
 import {terms,lessons} from './terms'
 import './style.css'
 const order=[0,1,2,0,1,2]
 function App(){
  const [lesson,select]=useState(0)
- return <Lesson key={lesson} lesson={lesson} select={select}/>
+ const [combo,setCombo]=useState(false)
+ return <main><header><span className="mark">✧</span><b>Petit Pas</b><small>BALLET STUDIO</small></header>
+ <nav aria-label="練習モード"><button aria-pressed={!combo} onClick={()=>setCombo(false)}>用語レッスン</button><button aria-pressed={combo} onClick={()=>setCombo(true)}>コンビネーション</button></nav>
+ {combo?<Combination/>:<Lesson key={lesson} lesson={lesson} select={select}/>}</main>
 }
 function Lesson({lesson,select}:{lesson:number;select:(i:number)=>void}){
  const {title,moves}=lessons[lesson]
@@ -22,10 +26,10 @@ function Lesson({lesson,select}:{lesson:number;select:(i:number)=>void}){
  if(step+1>=9+review.length){const result=(6-miss.length)+'/6';saveLast(result);try{localStorage.setItem(scoreKey,result)}catch{}}
  setStep(step+1);pick(null)}
  function reset(){setStep(0);setMiss([]);setReviews([]);pick(null)}
- const choices=[0,1,2].map(n=>(n+(q%3)+3)%3)
- return <main><header><span className="mark">✧</span><b>Petit Pas</b><small>BALLET STUDIO</small></header>
- <section className="intro"><div><label>LESSON 0{lesson+1}</label><h1>{title}</h1></div><span className="time">◷ 約1分</span></section>
- <nav aria-label="レッスン選択">{lessons.map((unit,i)=><button key={unit.title} aria-pressed={lesson===i} onClick={()=>select(i)}>{unit.title}</button>)}</nav>
+ const choices=[0,1,2].map(n=>(n+Math.floor(q/2)+3)%3)
+ return <>
+ <section className="intro"><div><label>LESSON {String(lesson+1).padStart(2,'0')}</label><h1>{title}</h1></div><span className="time">◷ 約1分</span></section>
+ <label className="picker">レッスンを選ぶ <select value={lesson} onChange={event=>select(Number(event.target.value))}>{lessons.map((unit,i)=><option key={i} value={i}>{i+1}　{unit.title}</option>)}</select></label>
  <div className="progress"><span>{done?'レッスン完了':learn?'動きを覚える':step>=9?'間違えた問題の復習':'動きのクイズ'}</span><span>{done?'✓':learn?(step+1)+' / 3':step<9?(step-2)+' / 6':(step-8)+' / '+reviews.length}</span></div>
  <div className="track"><i style={{width:(done?100:(step+1)/(9+reviews.length)*100)+'%'}}/></div>
  {done?<article className="result"><label>LESSON COMPLETE</label><h2>おつかれさまでした！</h2><p>最初のクイズで {6-miss.length} / 6 問正解</p>{miss.length>0&&<p>{miss.length}問を復習しました。</p>}<button onClick={reset}>もう一度レッスンする</button>{lesson<lessons.length-1&&<button onClick={()=>select(lesson+1)}>次のレッスンへ</button>}</article>:<>
@@ -37,6 +41,6 @@ function Lesson({lesson,select}:{lesson:number;select:(i:number)=>void}){
  {answer!==null&&<div role="status" className="feedback"><b>{answer===target?'正解！':'正解は'+term.jp+'（'+term.meaning+'）'}</b> {term.hint}</div>}
  {(learn||answer!==null)&&<button className="next" onClick={next}>{learn?step===2?'クイズを始める':'次の動きへ':step===8&&miss.length?'復習へ':step+1===9+reviews.length?'結果を見る':'次の問題へ'}</button>}
  {learn&&<div className="sequence">{cards.map((t,i)=><span key={t.jp} className={step===i?'active':''}>{t.jp}</span>)}</div>}
- {step===0&&last&&<p className="previous">前回の正解数　{last}</p>}</>}</main>
+ {step===0&&last&&<p className="previous">前回の正解数　{last}</p>}</>}</>
 }
 createRoot(document.getElementById('root')!).render(<App/>)
